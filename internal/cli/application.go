@@ -24,6 +24,7 @@ import (
 	setupcommand "github.com/greppleai/grepple/internal/cli/setup"
 	sourcescommand "github.com/greppleai/grepple/internal/cli/sources"
 	treecommand "github.com/greppleai/grepple/internal/cli/tree"
+	updatecommand "github.com/greppleai/grepple/internal/cli/update"
 	verifycommand "github.com/greppleai/grepple/internal/cli/verify"
 	versioncommand "github.com/greppleai/grepple/internal/cli/version"
 	writecommand "github.com/greppleai/grepple/internal/cli/write"
@@ -70,6 +71,7 @@ type Arguments struct {
 	Login        *authcommand.LoginArgs      `arg:"subcommand:login" help:"authenticate with the remote service"`
 	Logout       *authcommand.LogoutArgs     `arg:"subcommand:logout" help:"remove remote authentication"`
 	Version      *versioncommand.Args        `arg:"subcommand:version" help:"print version information"`
+	Update       *updatecommand.Args         `arg:"subcommand:update" help:"install a newer stable GitHub release (Linux/macOS)"`
 }
 
 func (values *Arguments) repositoryOptions() cliruntime.RepositoryInvocationOptions {
@@ -168,6 +170,8 @@ func executeArguments(context cliruntime.Context, values *Arguments) error {
 		return versioncommand.Execute(context, &versioncommand.Args{})
 	case values.Setup != nil:
 		return setupcommand.Execute(context, values.Setup, versioncommand.BuildVersion())
+	case values.Update != nil:
+		return updatecommand.Execute(context, values.Update, versioncommand.BuildVersion())
 	case values.Search != nil:
 		return searchcommand.Execute(context, values.Search)
 	case values.Write != nil:

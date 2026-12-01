@@ -56,6 +56,10 @@ The [installer](install.sh) chooses Linux/macOS amd64 or arm64, checks the relea
 
 For a custom destination, append `-s -- --bin-dir /your/bin` after `sh`. A `curl | sh` pipeline can mask download errors; if you need a reliable exit status, run `bash -o pipefail -c 'curl -fsSL https://raw.githubusercontent.com/greppleai/grepple/main/install.sh | sh'` instead.
 
+### Update an installed release
+
+Run `grepple update` on Linux or macOS (amd64/arm64). It checks the latest stable GitHub release and, if newer, verifies the archive's SHA-256 checksum before replacing the running CLI at its installed path. It leaves an equal or newer version untouched. The install directory must be writable. For package-managed installs, use your package manager instead; on Windows, download the new binary from [GitHub Releases](https://github.com/greppleai/grepple/releases). This command updates only `grepple`, not `greppled` or installed agent skills.
+
 ### Build from source
 
 Requires Go 1.27+ and a C compiler for the bundled Tree-sitter parsers:
