@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.0.0](https://github.com/greppleai/grepple/compare/v0.0.9...v1.0.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **cli:** grepple ask and the ask settings object are removed. Remove ask from settings.json and use init --provider and --model for metadata generation.
+
+### Features
+
+* **cli:** add GitHub release self-update ([617f720](https://github.com/greppleai/grepple/commit/617f72071306b6798fe7de8855ad008b49bfd080))
+
+
+### Code Refactoring
+
+* **cli:** remove ask and its configuration ([006c5aa](https://github.com/greppleai/grepple/commit/006c5aa4b6a6e335bd13646c70af78d604e2067b))
+
 ## [0.0.9](https://github.com/greppleai/grepple/compare/v0.0.8...v0.0.9) (2026-11-05)
 
 
