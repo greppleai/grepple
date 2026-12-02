@@ -10,7 +10,7 @@ Start with the [README](../README.md) for installation and a first search. Comma
 | Find and follow code | [Verified selectors](at-verified-scope-selectors.md) · [Line-only scopes](line-only-scope-annotations.md) · [Directory architecture](directory-architecture.md) |
 | Change code safely | [Transactional writes](write.md) · [Edit-anchor providers](anchor-providers.md) |
 | Keep local research notes | [Repository memories](repository-memories.md) |
-| Search patterns and rules | [GritQL compatibility](gritql-compatibility.md) · [Hook assertions](hook-string-assertions.md) |
+| Search patterns and rules | [GritQL compatibility](gritql-compatibility.md) · [Author a repository hook](hook-authoring.md) · [Hook assertions](hook-string-assertions.md) |
 | Use an indexed service | [Versioned indexing](versioned-indexing.md) |
 | Configure integrations | [Agent skills](agent-setup.md) · [CLI telemetry](cli-telemetry.md) |
 | Build and ship | [Releases](releases.md) · [Changelog](CHANGELOG.md) |

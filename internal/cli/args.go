@@ -115,6 +115,8 @@ func parseApplicationArgs(args []string) (*Arguments, bool, error) {
 				fmt.Fprintln(os.Stdout, values.Search.Description())
 			} else if values.Metrics != nil {
 				fmt.Fprintln(os.Stdout, values.Metrics.Description())
+			} else if values.Hook != nil {
+				fmt.Fprintln(os.Stdout, values.Hook.Description())
 			} else if values.Memory != nil {
 				fmt.Fprintln(os.Stdout, values.Memory.Description())
 			}
