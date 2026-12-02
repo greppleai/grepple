@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { assetFor, expectedDigest, install, readinessMessage } from './install-cli.mjs';
 
 const startup = join(dirname(fileURLToPath(import.meta.url)), 'install-cli.mjs');
-const stubCLI = active => `#!/bin/sh\ncase "$1" in\n  --version) echo "grepple 0.0.6" ;;\n  claude-grep-guard) ${active ? `echo '{"hookSpecificOutput":{"permissionDecision":"deny"}}'` : 'exit 2'} ;;\n  *) exit 2 ;;\nesac\n`;
+// Drain the probe like the real CLI; exiting before spawnSync writes can yield EPIPE.
+const stubCLI = active => `#!/bin/sh\ncase "$1" in\n  --version) echo "grepple 0.0.6" ;;\n  claude-grep-guard) cat >/dev/null; ${active ? `echo '{"hookSpecificOutput":{"permissionDecision":"deny"}}'` : 'exit 2'} ;;\n  *) exit 2 ;;\nesac\n`;
 
 test('release asset names match supported platforms only', () => {
   for (const [platform, arch, expected] of [
@@ -42,7 +43,7 @@ test('existing plugin-private CLI persists PATH without a download', async t => 
     const bin = join(root, 'bin');
     await mkdir(bin);
     const fake = join(bin, 'grepple');
-    await writeFile(fake, '#!/bin/sh\nif [ "$1" = "--version" ]; then echo "grepple 0.0.6"; else echo \'{"hookSpecificOutput":{"permissionDecision":"deny"}}\'; fi\n');
+    await writeFile(fake, stubCLI(true));
     await chmod(fake, 0o755);
     const env = join(root, 'session.env');
     await writeFile(env, 'export TEST=one\n');

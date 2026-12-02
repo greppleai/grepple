@@ -18,15 +18,15 @@ test('guard prefers a working PATH CLI, falls back to plugin data, and fails ope
     await mkdir(join(data, 'bin'), { recursive: true });
     const cli = join(system, 'grepple'), privateCLI = join(data, 'bin', 'grepple');
     const run = () => spawnSync(process.execPath, [guard, data], { input, encoding: 'utf8', env: { PATH: `${system}:/usr/bin:/bin` } });
-    await writeFile(cli, '#!/bin/sh\nexit 2\n');
+    await writeFile(cli, '#!/bin/sh\ncat >/dev/null\nexit 2\n');
     await chmod(cli, 0o755);
-    await writeFile(privateCLI, '#!/bin/sh\necho \'{"hookSpecificOutput":{"permissionDecision":"deny"}}\'\n');
+    await writeFile(privateCLI, '#!/bin/sh\ncat >/dev/null\necho \'{"hookSpecificOutput":{"permissionDecision":"deny"}}\'\n');
     await chmod(privateCLI, 0o755);
     assert.equal(JSON.parse(run().stdout).hookSpecificOutput.permissionDecision, 'deny');
-    await writeFile(cli, '#!/bin/sh\necho \'{"hookSpecificOutput":{"permissionDecision":"allow"}}\'\n');
+    await writeFile(cli, '#!/bin/sh\ncat >/dev/null\necho \'{"hookSpecificOutput":{"permissionDecision":"allow"}}\'\n');
     assert.equal(JSON.parse(run().stdout).hookSpecificOutput.permissionDecision, 'allow');
     await rm(privateCLI);
-    await writeFile(cli, '#!/bin/sh\nexit 2\n');
+    await writeFile(cli, '#!/bin/sh\ncat >/dev/null\nexit 2\n');
     assert.equal(run().stdout, '');
   } finally { await rm(root, { recursive: true, force: true }); }
 });

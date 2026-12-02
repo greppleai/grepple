@@ -23,7 +23,10 @@ type Args struct {
 }
 
 func (Args) Description() string {
-	return "Run local GritQL hooks in .grepple/hooks; defaults to staged, unstaged, and untracked Git files."
+	return `Run repository-owned GritQL checks. Rules do not run automatically.
+Create .grepple/hooks/<id>.yaml at the repository root; the YAML id must match the filename stem.
+Test one rule with: grepple hook --id <id> --all --json
+Authoring quickstart: https://github.com/greppleai/grepple/blob/main/docs/hook-authoring.md`
 }
 
 type Finding struct {
@@ -55,6 +58,7 @@ func (command *command) Run(args []string) error {
 	}
 	if err := parser.Parse(args); err != nil {
 		if errors.Is(err, arg.ErrHelp) {
+			fmt.Fprintln(command.context.Stdout(), values.Description())
 			parser.WriteHelp(command.context.Stdout())
 			return nil
 		}

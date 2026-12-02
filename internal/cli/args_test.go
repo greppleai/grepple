@@ -103,6 +103,27 @@ func TestHelpCommandAndExplicitSearch(t *testing.T) {
 		t.Fatal("unknown help topic succeeded")
 	}
 }
+
+func TestHookHelpShowsAuthoringQuickstart(t *testing.T) {
+	for _, args := range [][]string{{"hook", "--help"}, {"help", "hook"}} {
+		output := captureStdout(t, func() {
+			if err := Run(args); err != nil {
+				t.Fatal(err)
+			}
+		})
+		for _, expected := range []string{
+			".grepple/hooks/<id>.yaml",
+			"the YAML id must match the filename stem",
+			"grepple hook --id <id> --all --json",
+			"https://github.com/greppleai/grepple/blob/main/docs/hook-authoring.md",
+		} {
+			if !strings.Contains(output, expected) {
+				t.Errorf("%v help missing %q:\n%s", args, expected, output)
+			}
+		}
+	}
+}
+
 func assertSearchHelpOmitsRemovedAnchorFlags(t *testing.T, help string) {
 	t.Helper()
 	if strings.Contains(help, "--anchors") || strings.Contains(help, "--anchor-provider") || strings.Contains(help, "--no-anchors") {
