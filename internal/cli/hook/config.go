@@ -1,8 +1,9 @@
-// Package hook runs repository-owned, read-only GritQL checks.
+// Package hook runs repository-owned and user-shared, read-only GritQL checks.
 package hook
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -64,6 +65,8 @@ type compiledRule struct {
 	metric   *gritql.MetricQuery
 }
 
+var errNoHookDirectory = errors.New("no .grepple/hooks directory found")
+
 // hookRoot selects the nearest ancestor with a hook directory, including from
 // a nested package. It does not read config outside that repository scope.
 func hookRoot(start string) (string, error) {
@@ -81,13 +84,13 @@ func hookRoot(start string) (string, error) {
 		}
 		parent := filepath.Dir(root)
 		if parent == root {
-			return "", fmt.Errorf("no .grepple/hooks directory found from %s", start)
+			return "", fmt.Errorf("%w from %s", errNoHookDirectory, start)
 		}
 		root = parent
 	}
 }
 
-func loadRules(root string, ids []string) ([]compiledRule, error) {
+func loadRules(directories []string, ids []string) ([]compiledRule, error) {
 	selection := make(map[string]bool, len(ids))
 	for _, id := range ids {
 		if !hookID.MatchString(id) {
@@ -95,7 +98,32 @@ func loadRules(root string, ids []string) ([]compiledRule, error) {
 		}
 		selection[id] = true
 	}
-	directory := filepath.Join(root, ".grepple", "hooks")
+	defined := make(map[string]string)
+	enabled := make(map[string]bool)
+	rules := make([]compiledRule, 0)
+	for _, directory := range directories {
+		loaded, err := loadRuleDirectory(directory, selection, defined, enabled)
+		if err != nil {
+			return nil, err
+		}
+		rules = append(rules, loaded...)
+	}
+	for id := range selection {
+		if _, exists := defined[id]; !exists {
+			return nil, fmt.Errorf("unknown hook id %q", id)
+		}
+	}
+	active := rules[:0]
+	for _, item := range rules {
+		if enabled[item.ID] {
+			active = append(active, item)
+		}
+	}
+	sort.Slice(active, func(i, j int) bool { return active[i].ID < active[j].ID })
+	return active, nil
+}
+
+func loadRuleDirectory(directory string, selection map[string]bool, defined map[string]string, enabled map[string]bool) ([]compiledRule, error) {
 	entries, err := os.ReadDir(directory)
 	if err != nil {
 		return nil, err
@@ -104,8 +132,6 @@ func loadRules(root string, ids []string) ([]compiledRule, error) {
 		return nil, fmt.Errorf("too many hook directory entries (maximum 256)")
 	}
 	rules := make([]compiledRule, 0, len(entries))
-	seen := make(map[string]bool)
-	enabled := make(map[string]bool)
 	for _, entry := range entries {
 		if !strings.HasSuffix(entry.Name(), ".yaml") || !entry.Type().IsRegular() {
 			continue
@@ -140,10 +166,13 @@ func loadRules(root string, ids []string) ([]compiledRule, error) {
 		if err := decoder.Decode(&remainder); err != io.EOF {
 			return nil, fmt.Errorf("hook %s: expected exactly one YAML document", path)
 		}
-		if !hookID.MatchString(config.ID) || config.ID != name || seen[config.ID] {
-			return nil, fmt.Errorf("hook %s: id must match unique filename", path)
+		if !hookID.MatchString(config.ID) || config.ID != name {
+			return nil, fmt.Errorf("hook %s: id must match filename", path)
 		}
-		seen[config.ID] = true
+		if previous, exists := defined[config.ID]; exists {
+			return nil, fmt.Errorf("hook %s: id %q is already defined in %s", path, config.ID, previous)
+		}
+		defined[config.ID] = path
 		isEnabled := true
 		if config.Enabled.Kind != 0 {
 			if config.Enabled.Kind != yaml.ScalarNode || config.Enabled.Tag != "!!bool" {
@@ -213,19 +242,5 @@ func loadRules(root string, ids []string) ([]compiledRule, error) {
 		}
 		rules = append(rules, compiledRule{rule: config, program: program})
 	}
-	for id := range selection {
-		if !seen[id] {
-			return nil, fmt.Errorf("unknown hook id %q", id)
-		}
-	}
-	// A selected, disabled rule is still parsed and validated, but does not
-	// enter the execution plan or appear among reported hooks.
-	active := rules[:0]
-	for _, item := range rules {
-		if enabled[item.ID] {
-			active = append(active, item)
-		}
-	}
-	sort.Slice(active, func(i, j int) bool { return active[i].ID < active[j].ID })
-	return active, nil
+	return rules, nil
 }

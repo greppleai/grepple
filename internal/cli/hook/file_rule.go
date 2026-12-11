@@ -13,11 +13,11 @@ import (
 // CheckRepositoryFileRule evaluates one file-local rule over all selected sources,
 // with the same cache, annotation and suppression semantics as `grepple hook`.
 func CheckRepositoryFileRule(ctx context.Context, start, id string) ([]Finding, error) {
-	root, err := hookRoot(start)
+	root, directories, err := ruleSources(start)
 	if err != nil {
 		return nil, err
 	}
-	rules, err := loadRules(root, []string{id})
+	rules, err := loadRules(directories, []string{id})
 	if err != nil {
 		return nil, err
 	}

@@ -68,7 +68,7 @@ func TestAuthoredMetricExamplesCompile(t *testing.T) {
 			t.Fatal(err)
 		}
 		writeHookTestFile(t, root, ".grepple/hooks/"+name+".yaml", string(content))
-		rules, err := loadRules(root, []string{name})
+		rules, err := loadRules([]string{filepath.Join(root, ".grepple", "hooks")}, []string{name})
 		if err != nil || len(rules) != 1 || rules[0].metric == nil {
 			t.Fatalf("example %s: %v %+v", name, err, rules)
 		}

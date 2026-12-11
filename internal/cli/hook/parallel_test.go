@@ -22,7 +22,7 @@ func TestParallelHookMatchesOrderedSerialResults(t *testing.T) {
 	for i := 0; i < 8; i++ {
 		writeHookTestFile(t, root, fmt.Sprintf("case%02d.go", i), fmt.Sprintf("package demo\nimport . \"fmt\"\nfunc f%d(ok bool) { if ok {} }\n", i))
 	}
-	rules, err := loadRules(root, nil)
+	rules, err := loadRules([]string{filepath.Join(root, ".grepple", "hooks")}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
