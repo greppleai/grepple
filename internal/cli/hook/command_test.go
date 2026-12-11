@@ -22,6 +22,7 @@ func testHookRepository(t *testing.T) string {
 	root := t.TempDir()
 	t.Chdir(root)
 	t.Setenv("GREPPLE_CACHE_DIR", t.TempDir())
+	t.Setenv("GREPPLE_SETTINGS", filepath.Join(root, "absent-settings.json"))
 	configDir := filepath.Join(root, ".grepple", "hooks")
 	if err := os.MkdirAll(configDir, 0o755); err != nil {
 		t.Fatal(err)

@@ -21,6 +21,31 @@ const (
 type UserSettings struct {
 	Anchors   Anchors    `json:"anchors"`
 	Telemetry *Telemetry `json:"telemetry,omitempty"`
+	Hooks     *Hooks     `json:"hooks,omitempty"`
+}
+
+// Hooks configures hook rules shared by every checkout this settings file applies to.
+type Hooks struct {
+	RulesDir string `json:"rules_dir,omitempty"`
+}
+
+// Validate rejects a shared rule directory that is not absolute.
+func (hooks *Hooks) Validate() error {
+	if hooks.RulesDir == "" {
+		return nil
+	}
+	if !filepath.IsAbs(hooks.RulesDir) {
+		return fmt.Errorf("hooks.rules_dir must be an absolute path")
+	}
+	return nil
+}
+
+// RulesDirectory returns the configured shared hook rule directory.
+func (settings UserSettings) RulesDirectory() string {
+	if settings.Hooks == nil {
+		return ""
+	}
+	return settings.Hooks.RulesDir
 }
 
 // Telemetry controls user-owned, opt-in CLI traces; it cannot be set by repository config.
@@ -97,7 +122,25 @@ func loadUserSettings(path string) (UserSettings, error) {
 			return UserSettings{}, err
 		}
 	}
+	if settings.Hooks != nil {
+		if err := settings.Hooks.Validate(); err != nil {
+			return UserSettings{}, err
+		}
+	}
 	return settings, nil
+}
+
+// UserRulesDirectory returns the shared hook rule directory this user configured.
+func UserRulesDirectory() (string, error) {
+	path, err := userSettingsPath()
+	if err != nil {
+		return "", err
+	}
+	settings, err := loadUserSettings(path)
+	if err != nil {
+		return "", err
+	}
+	return settings.RulesDirectory(), nil
 }
 
 func ensureJSONEnd(decoder *json.Decoder) error {
@@ -170,6 +213,11 @@ func (provider Provider) Validate() error {
 func (settings *Config) SaveUserSettings(user UserSettings) error {
 	if user.Telemetry != nil {
 		if err := user.Telemetry.Validate(); err != nil {
+			return err
+		}
+	}
+	if user.Hooks != nil {
+		if err := user.Hooks.Validate(); err != nil {
 			return err
 		}
 	}

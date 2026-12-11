@@ -10,7 +10,7 @@ Source coverage deduplication and its Pi SessionStart/PostCompact cache-invalida
 - `internal/pihooks` — grep guard, lint orchestration, feedback, and adapters.
 - `guides` — remediation text returned by the Stop hook.
 
-Pi invokes `make -C hooks run-…` from `.pi/settings.json`. In Go modules the Stop lint hook checks formatting with read-only `gofmt -l`, runs Revive, and adapts the repository-owned GritQL `same-file-struct-methods` relation into diagnostic feedback. It never formats source or inserts annotations. Without `go.mod`, it returns no output.
+Pi invokes `make -C hooks run-…` from `.pi/settings.json`. In Go modules the Stop lint hook checks formatting with read-only `gofmt -l`, runs Revive, and adapts the GritQL `same-file-struct-methods` relation into diagnostic feedback. It never formats source or inserts annotations. Without `go.mod`, it returns no output. The relation is loaded from the repository's `.grepple/hooks`, or from the shared directory named by `hooks.rules_dir` when the repository carries no such rule; defining the same id in both places is an error, so the same rule can apply in repositories that do not carry `.grepple/hooks`.
 
 Hexagonal policy belongs to `grepple-backend/.grepple/hooks/`, not the CLI repository.
 The hook cheaply scans for Mermaid schema files and only loads Go/TypeScript

@@ -35,9 +35,10 @@ type SourcePosition struct {
 	Column   int    `json:"Column"`
 }
 
-// AnalyzeRepository adapts the repository-owned relational GritQL rule to Pi's
-// revive-shaped diagnostic protocol. Rule selection and joining live in YAML
-// and the shared GritQL engine; this package no longer parses Go declarations.
+// AnalyzeRepository adapts the same-file-struct-methods relational GritQL rule,
+// from the repository or the shared rules directory, to Pi's diagnostic
+// protocol. Rule selection and joining live in YAML and the shared GritQL
+// engine; this package no longer parses Go declarations.
 func AnalyzeRepository(start string) ([]Diagnostic, error) {
 	root, err := hookruntime.RepositoryRoot(start)
 	if err != nil {

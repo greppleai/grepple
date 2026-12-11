@@ -1,5 +1,5 @@
 // Package hookruntime bridges separately built Pi integrations to the
-// repository-owned, read-only GritQL hook runner.
+// repository and shared, read-only GritQL hook runner.
 package hookruntime
 
 import (
@@ -22,5 +22,5 @@ func CheckFileRule(ctx context.Context, root, id string) ([]Finding, error) {
 	return hook.CheckRepositoryFileRule(ctx, root, id)
 }
 
-// RepositoryRoot resolves the hook configuration ancestor for relative findings.
+// RepositoryRoot resolves the hook source root for relative findings.
 func RepositoryRoot(start string) (string, error) { return hook.RepositoryRoot(start) }

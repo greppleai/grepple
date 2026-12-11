@@ -23,8 +23,9 @@ type Args struct {
 }
 
 func (Args) Description() string {
-	return `Run repository-owned GritQL checks. Rules do not run automatically.
+	return `Run repository and shared GritQL checks. Rules do not run automatically.
 Create .grepple/hooks/<id>.yaml at the repository root; the YAML id must match the filename stem.
+Set hooks.rules_dir to an absolute directory in the user settings file to share rules across checkouts.
 Test one rule with: grepple hook --id <id> --all --json
 Authoring quickstart: https://github.com/greppleai/grepple/blob/main/docs/hook-authoring.md`
 }
@@ -72,11 +73,11 @@ func Execute(application cliruntime.Context, values *Args) error {
 	if values.Workers < 1 || values.Workers > maxHookWorkers {
 		return fmt.Errorf("hook --workers must be between 1 and %d", maxHookWorkers)
 	}
-	root, err := hookRoot(application.Repository().WorkingDirectory())
+	root, directories, err := hookRuleSources(application)
 	if err != nil {
 		return err
 	}
-	rules, err := loadRules(root, values.IDs)
+	rules, err := loadRules(directories, values.IDs)
 	if err != nil {
 		return err
 	}

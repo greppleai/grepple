@@ -2,6 +2,7 @@ package hook
 
 import (
 	"context"
+	"path/filepath"
 	"reflect"
 	"testing"
 )
@@ -37,7 +38,7 @@ func genericTriple[T, U, V any]() {}
 func nonempty(condition bool) { if condition { target() } }
 `
 	writeHookTestFile(t, root, "blocks.go", source)
-	rules, err := loadRules(root, []string{"go-empty-if"})
+	rules, err := loadRules([]string{filepath.Join(root, ".grepple", "hooks")}, []string{"go-empty-if"})
 	if err != nil {
 		t.Fatal(err)
 	}

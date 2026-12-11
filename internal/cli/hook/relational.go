@@ -171,18 +171,23 @@ func scanRelationalRules(ctx context.Context, root string, paths []string, rules
 	return found, nil
 }
 
-// RepositoryRoot resolves the hook configuration ancestor for source paths.
-func RepositoryRoot(start string) (string, error) { return hookRoot(start) }
+// RepositoryRoot resolves the root hook sources and findings are relative to:
+// the nearest ancestor with .grepple/hooks, the Git root when only a shared
+// rules directory applies, or the start directory outside Git.
+func RepositoryRoot(start string) (string, error) {
+	root, _, err := ruleSources(start)
+	return root, err
+}
 
 // CheckRepositoryRelation is the read-only entry point for integrations that
 // cannot import internal CLI packages (notably the separately built Pi hook).
 // It always checks the full scoped repository, not just Git-changed sources.
 func CheckRepositoryRelation(ctx context.Context, start, id string) ([]Finding, error) {
-	root, err := hookRoot(start)
+	root, directories, err := ruleSources(start)
 	if err != nil {
 		return nil, err
 	}
-	rules, err := loadRules(root, []string{id})
+	rules, err := loadRules(directories, []string{id})
 	if err != nil {
 		return nil, err
 	}
